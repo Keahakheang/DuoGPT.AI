@@ -243,17 +243,36 @@ test('honors an explicitly configured shorter web-search timeout',async()=>{
 
 test('retries a skipped required search with an explicit web-search instruction',async()=>{
  let calls=0;
+ let firstSignal;
  await generateReply({
   message:'weekly groceries\n- rice 5kg',
   context:{savedNoteRequest:true,savedNoteCategory:'grocery-finding'}
  },env,async(_url,options)=>{
   calls++;
+  if(calls===1)firstSignal=options.signal;
+  else assert.equal(options.signal,firstSignal);
   const input=JSON.parse(options.body).input;
   if(calls===1)return {ok:true,status:200,json:async()=>response('A listed price is S$10.',[],false)};
   assert.match(input,/call the web_search tool now/);
   return {ok:true,status:200,json:async()=>response('A sourced rice listing.')};
  });
  assert.equal(calls,2);
+});
+
+test('does not retry a timed-out required search',async()=>{
+ let calls=0;
+ await assert.rejects(requestWebResponse('compare milk',env,async()=>{
+  calls++;
+  throw Object.assign(new Error('timeout'),{name:'TimeoutError'});
+ },{requireSearch:true}),/required AI web search took too long/);
+ assert.equal(calls,1);
+});
+
+test('reports a timeout while reading the provider response',async()=>{
+ await assert.rejects(requestWebResponse('compare milk',env,async()=>({
+  ok:true,
+  json:async()=>{throw Object.assign(new Error('timeout'),{name:'TimeoutError'})}
+ }),{requireSearch:true}),/took too long/);
 });
 
 test('does not return an answer when neither required-search attempt searches',async()=>{

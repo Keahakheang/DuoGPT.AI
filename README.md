@@ -18,7 +18,7 @@ Keys are sent only from the server. Never put them in browser code or commit the
 
 Check `/api/status` for `shoppingConfigured:true`, then search a product. The status endpoint confirms only that required settings are present; it does not verify the provider's key, model, or web-search access. If the provider rejects the Responses API or `web_search` tool, check its documentation and model permissions.
 
-AI web searches are bounded to prevent requests from hanging indefinitely. Promo-code searches can take up to five minutes; saved-note responses are kept with the saved note instead of being added to the conversation.
+AI web searches are bounded to prevent requests from hanging indefinitely. The server allows up to three minutes for shopping comparisons and five minutes for promo-code and detailed shopping-list searches, including any retry when a required search was skipped. The browser allows a little extra time; deployment platforms may impose shorter limits. A timeout does not mean a search completed: try a more specific request, or check provider availability and model web-search support. Saved-note responses are kept with the saved note instead of being added to the conversation.
 
 ## Local development
 
