@@ -28,6 +28,8 @@ const mock=async(url,options)=>{
  assert.equal(payload.tool_choice,'auto');
  assert.match(payload.input,/Singapore/);
  assert.match(payload.instructions,/only products explicitly sold or available in Singapore/);
+ assert.match(payload.instructions,/For every web search, optimize for speed and accuracy/);
+ assert.match(payload.instructions,/Prefer direct official retailer or product pages/);
  assert.match(payload.instructions,/up to 16/);
  assert.equal(payload.max_output_tokens,1800);
  assert.equal(options.signal.aborted,false);

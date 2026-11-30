@@ -61,6 +61,8 @@ test('Calls Responses API with web search and displays clickable citations',asyn
  assert.match(payload.instructions,/arithmetic average of the per-100g prices/);
  assert.match(payload.instructions,/country of origin and product ratings\/reviews only when directly supported by cited sources/);
  assert.match(payload.instructions,/give a detailed, well-organized answer with useful context, explanations, practical next steps/);
+ assert.match(payload.instructions,/For every web search, optimize for speed and accuracy/);
+ assert.match(payload.instructions,/Search again only to resolve a specific missing item or conflicting evidence/);
  assert.match(payload.instructions,/\+ Add to shopping list/);
  assert.match(payload.instructions,/each product name a Markdown link/);
  assert.match(reply,/^Hello! A current answer\./);
@@ -222,6 +224,21 @@ test('Can require an actual web search for shopping lookups',async()=>{
  };
  await requestWebResponse('search for oats',env,fakeFetch,{requireSearch:true});
  assert.equal(payload.tool_choice,'auto');
+});
+
+test('honors an explicitly configured shorter web-search timeout',async()=>{
+ const originalTimeout=AbortSignal.timeout;
+ const timeouts=[];
+ AbortSignal.timeout=milliseconds=>{
+  timeouts.push(milliseconds);
+  return originalTimeout(milliseconds);
+ };
+ try{
+  await requestWebResponse('search for oats',env,async()=>({ok:true,status:200,json:async()=>response('A sourced result.')}),{timeout:60000});
+ }finally{
+  AbortSignal.timeout=originalTimeout;
+ }
+ assert.deepEqual(timeouts,[60000]);
 });
 
 test('retries a skipped required search with an explicit web-search instruction',async()=>{
